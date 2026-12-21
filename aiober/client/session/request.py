@@ -4,12 +4,12 @@ import ssl
 import certifi
 import json
 
-from aiohttp import ClientSession, TCPConnector, FormData
+from aiohttp import ClientSession, TCPConnector, FormData, ClientTimeout
 from typing import TypeVar
 
 from aiober.methods.base import ViberMethod
 
-from .base import BaseSession
+from .base import BaseSession, DEFAULT_TIMEOUT
 
 T = TypeVar('T')
 
@@ -19,6 +19,7 @@ class AiohttpSession(BaseSession):
         self._session: ClientSession = None
         self._should_reset_connector = True  # flag determines connector state
         super().__init__()
+        self.timeout = ClientTimeout(DEFAULT_TIMEOUT)
     
     async def create_session(self, token: str) -> ClientSession:
         if self._should_reset_connector:
