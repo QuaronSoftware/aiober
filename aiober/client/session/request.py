@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import ssl
 import certifi
@@ -16,23 +17,35 @@ T = TypeVar('T')
 class AiohttpSession(BaseSession):
     def __init__(self):
         self._session: ClientSession = None
+        self._should_reset_connector = True  # flag determines connector state
         super().__init__()
     
     async def create_session(self, token: str) -> ClientSession:
-        if self._session is None:
+        if self._should_reset_connector:
+            await self.close()
+
+        if self._session is None or self._session.closed:
             self._session = ClientSession(
                 connector=TCPConnector(ssl=ssl.create_default_context(cafile=certifi.where())),
                 headers={
                     "X-Viber-Auth-Token": token
-                }
+                },
+                timeout=self.timeout,
             )
-        
+            self._should_reset_connector = False
+
         return self._session
+    
+    async def close(self) -> None:
+        if self._session is not None and not self._session.closed:
+            await self._session.close()
+
+            # Wait 250 ms for the underlying SSL connections to close
+            # https://docs.aiohttp.org/en/stable/client_advanced.html#graceful-shutdown
+            await asyncio.sleep(0.25)
 
     def build_form_data(self, data: dict) -> dict:
-        result = {
-            'min_api_version': 2
-        }
+        result = {'min_api_version': 2}
 
         for key, value in data.items():
             if value:

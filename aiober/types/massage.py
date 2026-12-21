@@ -1,5 +1,5 @@
 import logging
-from typing import Any, TYPE_CHECKING
+from typing import Optional, Any, TYPE_CHECKING
 
 from .base import ViberObject
 from .user import User
@@ -9,25 +9,25 @@ if TYPE_CHECKING:
     from ..methods import SendMessage
 
 class Message(ViberObject):
-    receiver: str = None
-    text: str = None
+    receiver: Optional[str] = None
+    text: Optional[str] = None
     type: str
-    sender: User | None
-    message_token: int = None
+    sender: Optional[User]
+    message_token: Optional[int] = None
     reply_type: Any = None
 
-    media: str = None
-    thumbnail: str = None
-    file_name: str = None
-    size: int = None
-    duration: int = None
+    media: Optional[str] = None
+    thumbnail: Optional[str] = None
+    file_name: Optional[str] = None
+    size: Optional[int] = None
+    duration: Optional[int] = None
     rich_media: Keyboard | None = None
     keyboard: Keyboard | None = None
 
-    lat: float = None
-    lon: float = None
+    lat: Optional[float] = None
+    lon: Optional[float] = None
 
-    sticker_id: int = None
+    sticker_id: Optional[int] = None
 
     def model_post_init(self, __context):
 
@@ -50,10 +50,10 @@ class Message(ViberObject):
 
         return SendMessage(
             receiver=self.sender.id,
-            type=self.type,
+            type='text',
             text=text,
             media=None,
-            thumbnail=self.media,
+            thumbnail=None,
             rich_media=rich_media,
             keyboard=keyboard,
             lat=None,

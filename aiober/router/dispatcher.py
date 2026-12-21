@@ -47,7 +47,11 @@ class Dispatcher(Router):
 
         start_time = time.time()
         # logging.info(int(start_time*1000), event.timestamp, int(start_time*1000)-100 <= event.timestamp)
-        if (int(start_time*1000)-event.timestamp) >= 10000: return Response(status=200)
+        if (isinstance(event, ViberObject)
+            and isinstance(getattr(event, 'timestamp'), int)
+            and (int(start_time*1000)-event.timestamp) >= 10000
+        ):
+            return Response(status=200)
 
         # get user state
         try:
