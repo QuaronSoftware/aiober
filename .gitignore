@@ -4,3 +4,4 @@ test.py
 *.egg-info
 *.json
 *__pycache__
+.env
